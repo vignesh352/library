@@ -1,0 +1,125 @@
+{% extends 'library/base.html' %}
+{% block title %}Dashboard - Library Management{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-md-12">
+        <h2 class="mb-4"><i class="bi bi-graph-up"></i> Dashboard</h2>
+    </div>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-md-3">
+        <div class="card stat-card">
+            <div class="card-body text-center">
+                <i class="bi bi-journal-text stat-icon"></i>
+                <h5 class="card-title text-muted">Total Books</h5>
+                <p class="stat-number">{{ total_books }}</p>
+                <a href="{% url 'book_list' %}" class="btn btn-sm btn-outline-primary">View All</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="card stat-card">
+            <div class="card-body text-center">
+                <i class="bi bi-people stat-icon"></i>
+                <h5 class="card-title text-muted">Active Members</h5>
+                <p class="stat-number">{{ total_members }}</p>
+                <a href="{% url 'member_list' %}" class="btn btn-sm btn-outline-primary">View All</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="card stat-card">
+            <div class="card-body text-center">
+                <i class="bi bi-arrow-left-right stat-icon"></i>
+                <h5 class="card-title text-muted">Active Borrows</h5>
+                <p class="stat-number">{{ active_borrows }}</p>
+                <a href="{% url 'borrow_records' %}?filter=active" class="btn btn-sm btn-outline-primary">View</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="card stat-card border-danger">
+            <div class="card-body text-center">
+                <i class="bi bi-exclamation-triangle stat-icon text-danger"></i>
+                <h5 class="card-title text-muted">Overdue Books</h5>
+                <p class="stat-number text-danger">{{ overdue_books }}</p>
+                <a href="{% url 'borrow_records' %}?filter=overdue" class="btn btn-sm btn-outline-danger">View</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header bg-dark text-white">
+                <h5 class="mb-0"><i class="bi bi-clock-history"></i> Recent Borrowings</h5>
+            </div>
+            <div class="card-body">
+                {% if recent_borrows %}
+                <table class="table table-sm">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Member</th>
+                            <th>Book</th>
+                            <th>Date</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for borrow in recent_borrows %}
+                        <tr>
+                            <td>{{ borrow.member.name }}</td>
+                            <td>{{ borrow.book.title }}</td>
+                            <td>{{ borrow.borrow_date|date:"d M, Y" }}</td>
+                            <td>
+                                {% if borrow.is_returned %}
+                                <span class="badge bg-success">Returned</span>
+                                {% elif borrow.is_overdue %}
+                                <span class="badge bg-danger">Overdue</span>
+                                {% else %}
+                                <span class="badge bg-info">Active</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                <a href="{% url 'borrow_records' %}" class="btn btn-sm btn-outline-primary w-100">View All Records</a>
+                {% else %}
+                <p class="text-muted">No borrowing records yet</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header bg-dark text-white">
+                <h5 class="mb-0"><i class="bi bi-quicklinks"></i> Quick Actions</h5>
+            </div>
+            <div class="card-body">
+                <div class="d-grid gap-2">
+                    <a href="{% url 'add_book' %}" class="btn btn-primary btn-lg">
+                        <i class="bi bi-plus-circle"></i> Add New Book
+                    </a>
+                    <a href="{% url 'add_member' %}" class="btn btn-success btn-lg">
+                        <i class="bi bi-person-plus"></i> Add New Member
+                    </a>
+                    <a href="{% url 'book_list' %}" class="btn btn-info btn-lg">
+                        <i class="bi bi-search"></i> Browse Books
+                    </a>
+                    <a href="{% url 'member_list' %}" class="btn btn-warning btn-lg">
+                        <i class="bi bi-list-ul"></i> Manage Members
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

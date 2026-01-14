@@ -1,0 +1,184 @@
+{% extends 'library/base.html' %}
+{% block title %}{{ member.name }} - Library Management{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-md-8">
+        <h2><i class="bi bi-person"></i> {{ member.name }}</h2>
+        <p class="text-muted">Member ID: {{ member.id }}</p>
+    </div>
+    <div class="col-md-4 text-end">
+        <a href="{% url 'edit_member' member.id %}" class="btn btn-warning">
+            <i class="bi bi-pencil"></i> Edit
+        </a>
+        <a href="{% url 'member_list' %}" class="btn btn-secondary">
+            <i class="bi bi-arrow-left"></i> Back
+        </a>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header bg-dark text-white">
+                <h5 class="mb-0">Member Information</h5>
+            </div>
+            <div class="card-body">
+                <table class="table table-sm">
+                    <tr>
+                        <th>Name:</th>
+                        <td>{{ member.name }}</td>
+                    </tr>
+                    <tr>
+                        <th>Email:</th>
+                        <td>{{ member.email }}</td>
+                    </tr>
+                    <tr>
+                        <th>Phone:</th>
+                        <td>{{ member.phone|default:"Not provided" }}</td>
+                    </tr>
+                    <tr>
+                        <th>Address:</th>
+                        <td>{{ member.address|default:"Not provided" }}</td>
+                    </tr>
+                    <tr>
+                        <th>Membership Date:</th>
+                        <td>{{ member.membership_date|date:"d M, Y" }}</td>
+                    </tr>
+                    <tr>
+                        <th>Status:</th>
+                        <td>
+                            <span class="badge {% if member.is_active %}bg-success{% else %}bg-danger{% endif %}">
+                                {% if member.is_active %}Active{% else %}Inactive{% endif %}
+                            </span>
+                        </td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header bg-dark text-white">
+                <h5 class="mb-0"><i class="bi bi-graph-up"></i> Borrowing Statistics</h5>
+            </div>
+            <div class="card-body text-center">
+                <div class="row g-3">
+                    <div class="col-6">
+                        <h6 class="text-muted">Total Borrows</h6>
+                        <h3>{{ borrow_records|length }}</h3>
+                    </div>
+                    <div class="col-6">
+                        <h6 class="text-muted">Active Borrows</h6>
+                        <h3 class="text-info">{{ active_borrows|length }}</h3>
+                    </div>
+                    <div class="col-6">
+                        <h6 class="text-muted">Overdue Books</h6>
+                        <h3 class="text-danger">{{ overdue_borrows|length }}</h3>
+                    </div>
+                    <div class="col-6">
+                        <h6 class="text-muted">Returned Books</h6>
+                        <h3 class="text-success">{{ borrow_records|length|add:"-"|add:active_borrows|length }}</h3>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4 mt-4">
+    {% if active_borrows %}
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header bg-info text-white">
+                <h5 class="mb-0"><i class="bi bi-arrow-left-right"></i> Active Borrows ({{ active_borrows|length }})</h5>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-sm">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Book</th>
+                                <th>Due Date</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for record in active_borrows %}
+                            <tr>
+                                <td>
+                                    <a href="{% url 'book_detail' record.book.id %}">
+                                        {{ record.book.title|truncatewords:5 }}
+                                    </a>
+                                </td>
+                                <td>
+                                    {{ record.due_date|date:"d M, Y" }}
+                                    {% if record.is_overdue %}
+                                    <br><span class="badge bg-danger">Overdue</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <a href="{% url 'return_book' record.id %}" class="btn btn-sm btn-success">
+                                        <i class="bi bi-arrow-return-left"></i> Return
+                                    </a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <div class="col-md-{% if active_borrows %}6{% else %}12{% endif %}">
+        <div class="card">
+            <div class="card-header bg-dark text-white">
+                <h5 class="mb-0"><i class="bi bi-clock-history"></i> All Borrowing History</h5>
+            </div>
+            <div class="card-body">
+                {% if borrow_records %}
+                <div class="table-responsive" style="max-height: 400px; overflow-y: auto;">
+                    <table class="table table-sm">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Book</th>
+                                <th>Borrow Date</th>
+                                <th>Due Date</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for record in borrow_records %}
+                            <tr>
+                                <td>
+                                    <a href="{% url 'book_detail' record.book.id %}">
+                                        {{ record.book.title|truncatewords:5 }}
+                                    </a>
+                                </td>
+                                <td>{{ record.borrow_date|date:"d M, Y" }}</td>
+                                <td>{{ record.due_date|date:"d M, Y" }}</td>
+                                <td>
+                                    {% if record.is_returned %}
+                                    <span class="badge bg-success">Returned</span>
+                                    {% elif record.is_overdue %}
+                                    <span class="badge bg-danger">Overdue</span>
+                                    {% else %}
+                                    <span class="badge bg-info">Active</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <p class="text-muted text-center">No borrowing history</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

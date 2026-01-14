@@ -1,0 +1,38 @@
+{% extends 'library/base.html' %}
+{% block title %}Return Book - Library Management{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center mt-5">
+    <div class="col-md-6">
+        <div class="card border-success shadow-sm">
+            <div class="card-header bg-success text-white">
+                <h5 class="mb-0"><i class="bi bi-arrow-return-left"></i> Return Book</h5>
+            </div>
+            <div class="card-body">
+                <p class="mb-4">Please confirm the return of this book:</p>
+                <div class="alert alert-info">
+                    <strong>Member:</strong> {{ record.member.name }}<br>
+                    <strong>Book:</strong> {{ record.book.title }}<br>
+                    <strong>Borrow Date:</strong> {{ record.borrow_date|date:"d M, Y" }}<br>
+                    <strong>Due Date:</strong> {{ record.due_date|date:"d M, Y" }}
+                    {% if record.is_overdue %}
+                    <br><span class="badge bg-danger">Overdue by {{ record.due_date|add:" days" }}</span>
+                    {% endif %}
+                </div>
+                
+                <form method="post" class="mt-4">
+                    {% csrf_token %}
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-center">
+                        <a href="{% url 'borrow_records' %}" class="btn btn-outline-secondary">
+                            <i class="bi bi-arrow-left"></i> Cancel
+                        </a>
+                        <button type="submit" class="btn btn-success">
+                            <i class="bi bi-check-circle"></i> Confirm Return
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

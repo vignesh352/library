@@ -1,0 +1,80 @@
+{% extends 'library/base.html' %}
+{% block title %}Members - Library Management{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-md-8">
+        <h2><i class="bi bi-people"></i> Members</h2>
+    </div>
+    <div class="col-md-4 text-end">
+        <a href="{% url 'add_member' %}" class="btn btn-success">
+            <i class="bi bi-person-plus"></i> Add New Member
+        </a>
+    </div>
+</div>
+
+<div class="card mb-4">
+    <div class="card-body">
+        <form method="get" class="row g-3">
+            <div class="col-md-6">
+                <input type="text" class="form-control" name="search" placeholder="Search by name, email, or phone..." value="{{ search_query }}">
+            </div>
+            <div class="col-md-4">
+                <select class="form-select" name="status">
+                    <option value="">All Members</option>
+                    <option value="active" {% if status_filter == 'active' %}selected{% endif %}>Active</option>
+                    <option value="inactive" {% if status_filter == 'inactive' %}selected{% endif %}>Inactive</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <button type="submit" class="btn btn-info w-100">
+                    <i class="bi bi-search"></i> Search
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="row g-4">
+    {% if members %}
+        {% for member in members %}
+        <div class="col-md-6 col-lg-4">
+            <div class="card member-card h-100 shadow-sm">
+                <div class="card-header bg-light">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div>
+                            <h5 class="mb-1">{{ member.name }}</h5>
+                            <small class="text-muted">Member since {{ member.membership_date|date:"d M, Y" }}</small>
+                        </div>
+                        <span class="badge {% if member.is_active %}bg-success{% else %}bg-danger{% endif %}">
+                            {% if member.is_active %}Active{% else %}Inactive{% endif %}
+                        </span>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <p class="card-text">
+                        <strong>Email:</strong> {{ member.email }}<br>
+                        <strong>Phone:</strong> {{ member.phone|default:"N/A" }}<br>
+                        <strong>Address:</strong> {{ member.address|truncatewords:15 }}
+                    </p>
+                </div>
+                <div class="card-footer bg-light">
+                    <a href="{% url 'member_detail' member.id %}" class="btn btn-sm btn-outline-primary">
+                        <i class="bi bi-eye"></i> View Details
+                    </a>
+                    <a href="{% url 'edit_member' member.id %}" class="btn btn-sm btn-outline-warning">
+                        <i class="bi bi-pencil"></i> Edit
+                    </a>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    {% else %}
+    <div class="col-12">
+        <div class="alert alert-info">
+            <i class="bi bi-info-circle"></i> No members found. <a href="{% url 'add_member' %}">Add a new member</a>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
